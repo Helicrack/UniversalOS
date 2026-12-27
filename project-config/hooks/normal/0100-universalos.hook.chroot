@@ -1,0 +1,46 @@
+
+#!/bin/sh
+set -eu
+
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="UniversalOS 1.0"
+NAME="UniversalOS"
+VERSION_ID="1.0"
+VERSION="1.0 (First Light)"
+ID=universalos
+ID_LIKE=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+EOF
+
+cat > /etc/issue <<'EOF'
+ _   _ UniversalOS
+| | | | 1.0 - First Light
+| | | | Debian-based desktop system
+|_|_|_|
+
+Welcome. This is a live session.
+EOF
+
+echo "universalos" > /etc/hostname
+
+if ! grep -q '^es_ES.UTF-8 UTF-8' /etc/locale.gen; then
+  echo 'es_ES.UTF-8 UTF-8' >> /etc/locale.gen
+fi
+
+locale-gen
+update-locale LANG=es_ES.UTF-8
+
+if getent group sudo >/dev/null 2>&1; then
+  usermod -aG sudo universal || true
+fi
+
+chmod 0755 /usr/local/bin/universalos-welcome
+chmod 0644 /usr/share/applications/universalos-welcome.desktop
+
+mkdir -p /etc/skel/Pictures
+cp /usr/share/backgrounds/universalos/universalos.svg \
+  /etc/skel/Pictures/universalos-wallpaper.svg
+
+exit 0
