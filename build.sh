@@ -65,7 +65,7 @@ sudo apt-get install -y --no-install-recommends \
     curl \
     git
 
-# 3. Limpiar compilaciones anteriores (incluyendo restos de root)
+# 3. Limpiar compilaciones anteriores
 echo "[3/6] Limpiando compilaciones anteriores..."
 if [[ -d "$PROJECT_DIR/config" || -d "$PROJECT_DIR/chroot" || -d "$PROJECT_DIR/binary" ]]; then
     sudo lb clean --purge || true
@@ -73,21 +73,13 @@ fi
 sudo rm -rf "$PROJECT_DIR/config" "$PROJECT_DIR/.build" "$PROJECT_DIR/chroot" "$PROJECT_DIR/binary" "$PROJECT_DIR/cache"
 rm -f "$PROJECT_DIR"/live-image-amd64*.iso
 
-# 4. Aplicar personalizaciones base antes de lb config
-echo "[4/6] Preparando config y configurando Debian 13 Trixie..."
-mkdir -p "$PROJECT_DIR/config"
-cp -a "$PROJECT_DIR/project-config/." "$PROJECT_DIR/config/"
-
-chmod +x "$PROJECT_DIR/config/hooks/normal/"*.chroot 2>/dev/null || true
-chmod +x "$PROJECT_DIR/config/includes.chroot/usr/local/bin/"* 2>/dev/null || true
-
+# 4. Configurar Debian Live Build primero (sin pisar con archivos previos)
+echo "[4/6] Configurando Debian 13 Trixie..."
 lb config \
-    --ignore-system-defaults \
     --mode debian \
     --distribution trixie \
     --architecture amd64 \
     --binary-image iso-hybrid \
-    --debian-installer none \
     --archive-areas "main contrib non-free non-free-firmware" \
     --mirror-bootstrap "http://deb.debian.org/debian/" \
     --mirror-chroot "http://deb.debian.org/debian/" \
@@ -98,12 +90,23 @@ lb config \
     --updates true \
     --bootappend-live "boot=live components username=universal hostname=universalos locales=es_ES.UTF-8 keyboard-layouts=latam"
 
-# 5. Compilar ISO
-echo "[5/6] Iniciando compilación..."
+# 5. Aplicar personalizaciones de UniversalOS después de lb config
+echo "[5/6] Aplicando configuración de UniversalOS..."
+mkdir -p "$PROJECT_DIR/config/package-lists" \
+         "$PROJECT_DIR/config/hooks/normal" \
+         "$PROJECT_DIR/config/includes.chroot"
+
+cp -a "$PROJECT_DIR/project-config/package-lists/." "$PROJECT_DIR/config/package-lists/"
+cp -a "$PROJECT_DIR/project-config/hooks/normal/." "$PROJECT_DIR/config/hooks/normal/"
+cp -a "$PROJECT_DIR/project-config/includes.chroot/." "$PROJECT_DIR/config/includes.chroot/"
+
+chmod +x "$PROJECT_DIR/config/hooks/normal/"*.chroot 2>/dev/null || true
+chmod +x "$PROJECT_DIR/config/includes.chroot/usr/local/bin/"* 2>/dev/null || true
+
+# 6. Construir ISO
+echo "[6/6] Iniciando compilación..."
 sudo lb build
 
-# 6. Localizar y mover ISO generada
-echo "[6/6] Empaquetando salida..."
 ISO_FOUND="$(find "$PROJECT_DIR" -maxdepth 1 -type f -name 'live-image-amd64*.iso' | head -n 1 || true)"
 
 if [[ -z "$ISO_FOUND" || ! -s "$ISO_FOUND" ]]; then
