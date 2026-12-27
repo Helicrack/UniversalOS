@@ -1,4 +1,5 @@
-# UniversalOS desktop base
+
+# Sistema base
 linux-image-amd64
 live-boot
 live-config
@@ -8,11 +9,17 @@ sudo
 locales
 keyboard-configuration
 console-setup
+
+# Escritorio XFCE
 xfce4
 xfce4-goodies
 lightdm
+
+# Red
 network-manager
 network-manager-gnome
+
+# Aplicaciones
 firefox-esr
 thunar
 mousepad
@@ -21,11 +28,15 @@ xfce4-screenshooter
 xfce4-taskmanager
 ristretto
 pavucontrol
+
+# Dispositivos y servicios
 gvfs
 gvfs-backends
 udisks2
 policykit-1
 zenity
+
+# Utilidades
 htop
 curl
 wget
@@ -33,6 +44,8 @@ less
 nano
 vim-tiny
 bash-completion
+
+# Fuentes e iconos
 fonts-dejavu
 fonts-noto-core
 fonts-noto-color-emoji
