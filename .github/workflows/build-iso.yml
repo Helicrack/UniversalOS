@@ -1,0 +1,33 @@
+name: Build UniversalOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Debian Live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Check out UniversalOS
+        uses: actions/checkout@v4
+
+      - name: Build UniversalOS
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniversalOS-1.0-amd64-ISO
+          path: output/live-image-amd64.hybrid.iso
+          if-no-files-found: error
+          retention-days: 7
