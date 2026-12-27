@@ -1,4 +1,3 @@
-
 # Sistema base
 linux-image-amd64
 live-boot
@@ -17,7 +16,7 @@ lightdm
 
 # Red
 network-manager
-network-manager-gnome
+network-manager-applet
 
 # Aplicaciones
 firefox-esr
@@ -33,7 +32,8 @@ pavucontrol
 gvfs
 gvfs-backends
 udisks2
-policykit-1
+polkitd
+pkexec
 zenity
 
 # Utilidades
