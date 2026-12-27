@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Welcome to UniversalOS
+Comment=Introduction to UniversalOS
+Exec=/usr/local/bin/universalos-welcome
+Icon=computer
+Terminal=false
+Categories=System;
