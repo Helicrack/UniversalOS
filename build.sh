@@ -6,34 +6,48 @@ PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_DIR"
 
 if [[ "$(id -u)" -eq 0 ]]; then
-  echo "Do not run build.sh as root."
+  echo "No ejecutes build.sh como root. Usa tu usuario normal."
   exit 1
 fi
 
 if ! command -v apt-get >/dev/null 2>&1; then
-  echo "This build requires a Debian/Ubuntu host."
+  echo "Este script necesita Debian o Ubuntu."
   exit 1
 fi
 
-echo "[UniversalOS] Installing build dependencies..."
-
+echo "[UniversalOS] Instalando dependencias..."
 sudo apt-get update
-sudo apt-get install -y \
-  live-build \
-  debootstrap \
-  squashfs-tools \
-  xorriso \
-  dosfstools \
-  mtools \
-  ca-certificates \
-  curl \
-  git
+sudo apt-get install -y --no-install-recommends \
+  live-build debootstrap squashfs-tools xorriso dosfstools mtools \
+  ca-certificates curl git
 
-echo "[UniversalOS] Configuring Debian Live Build..."
+echo "[UniversalOS] Comprobando archivos..."
+if [[ ! -d project-config ]]; then
+  echo "ERROR: falta project-config/"
+  exit 1
+fi
 
+required_files=(
+  "package-lists/universalos.list.chroot"
+  "hooks/normal/0100-universalos.hook.chroot"
+  "includes.chroot/usr/local/bin/universalos-welcome"
+  "includes.chroot/usr/share/applications/universalos-welcome.desktop"
+  "includes.chroot/usr/share/backgrounds/universalos/universalos.svg"
+)
+
+for file in "${required_files[@]}"; do
+  if [[ ! -f "project-config/$file" ]]; then
+    echo "ERROR: falta project-config/$file"
+    exit 1
+  fi
+done
+
+echo "[UniversalOS] Limpiando compilaciones anteriores..."
+sudo lb clean --purge || true
 rm -rf config
 mkdir -p config
 
+echo "[UniversalOS] Configurando Debian 13 Trixie..."
 lb config \
   --mode debian \
   --distribution trixie \
@@ -41,35 +55,30 @@ lb config \
   --binary-images iso-hybrid \
   --debian-installer none \
   --archive-areas "main contrib non-free non-free-firmware" \
+  --mirror-bootstrap "http://deb.debian.org/debian/" \
+  --mirror-chroot "http://deb.debian.org/debian/" \
+  --mirror-chroot-security "http://security.debian.org/debian-security/" \
+  --mirror-binary "http://deb.debian.org/debian/" \
+  --mirror-binary-security "http://security.debian.org/debian-security/" \
   --security true \
-  --security-mirror http://security.debian.org/debian-security \
+  --updates true \
   --bootappend-live "boot=live components username=universal hostname=universalos locales=es_ES.UTF-8 keyboard-layouts=latam"
 
-echo "[UniversalOS] Adding custom configuration..."
+echo "[UniversalOS] Aplicando personalizaciones..."
+cp -a project-config/. config/
 
-if [[ ! -d "$PROJECT_DIR/project-config" ]]; then
-  echo "ERROR: project-config directory not found."
-  exit 1
-fi
-
-cp -a "$PROJECT_DIR/project-config/." "$PROJECT_DIR/config/"
-
-echo "[UniversalOS] Building ISO..."
-
+echo "[UniversalOS] Compilando ISO..."
 sudo lb build
 
-ISO="$PROJECT_DIR/live-image-amd64.hybrid.iso"
+ISO="live-image-amd64.hybrid.iso"
 
-if [[ ! -f "$ISO" ]]; then
-  echo "ERROR: ISO was not generated."
+if [[ ! -s "$ISO" ]]; then
+  echo "ERROR: no se generó la ISO."
   exit 1
 fi
 
-mkdir -p "$PROJECT_DIR/output"
-
+mkdir -p output
 sudo chown "$(id -u):$(id -g)" "$ISO"
-mv -f "$ISO" "$PROJECT_DIR/output/live-image-amd64.hybrid.iso"
+mv -f "$ISO" output/UniversalOS-1.0-amd64.iso
 
-echo "========================================"
-echo " UniversalOS ISO created successfully!"
-echo "========================================"
+echo "ISO creada: output/UniversalOS-1.0-amd64.iso"
