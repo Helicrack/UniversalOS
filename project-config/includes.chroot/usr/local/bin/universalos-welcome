@@ -1,17 +1,19 @@
+
 #!/bin/sh
 set -eu
 
 TITLE="UniversalOS 1.0"
+
 MESSAGE="Welcome to UniversalOS!
 
 This is the first desktop edition, built on Debian GNU/Linux.
 
-• Desktop: XFCE
-• Web browser: Firefox ESR
-• Network: NetworkManager
-• Live user: universal
+Desktop: XFCE
+Web browser: Firefox ESR
+Network: NetworkManager
+Live user: universal
 
-Explore the system, connect to a network, and have fun testing it in VirtualBox."
+Explore the system, connect to a network, and enjoy testing it in VirtualBox."
 
 if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
   zenity --info --title="$TITLE" --width=440 --text="$MESSAGE" || true
