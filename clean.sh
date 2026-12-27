@@ -1,13 +1,21 @@
+
 #!/usr/bin/env bash
 set -Eeuo pipefail
-cd "$(dirname -- "${BASH_SOURCE[0]}")"
+
+PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$PROJECT_DIR"
+
 if [[ "$(id -u)" -eq 0 ]]; then
-  echo "Run clean.sh as your normal user, not root." >&2
+  echo "Ejecuta este script como usuario normal."
   exit 1
 fi
-if command -v lb >/dev/null 2>&1 && [[ -d config ]]; then
-  sudo lb clean --purge
+
+if command -v lb >/dev/null 2>&1; then
+  sudo lb clean --purge || true
 fi
-rm -rf cache chroot binary
+
+rm -rf config cache chroot binary
 rm -f live-image-amd64.hybrid.iso
-echo "UniversalOS build artifacts cleaned."
+rm -rf output
+
+echo "Archivos de compilación eliminados."
