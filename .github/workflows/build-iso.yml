@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: debian:trixie-slim
+      options: --privileged
     timeout-minutes: 360
 
     steps:
