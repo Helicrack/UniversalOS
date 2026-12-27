@@ -13,15 +13,18 @@ jobs:
   build:
     name: Build UniversalOS
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie-slim
     timeout-minutes: 360
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Liberar espacio
+      - name: Preparar herramientas mínimas
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android
+          apt-get update
+          apt-get install -y --no-install-recommends sudo ca-certificates bash
           df -h /
 
       - name: Compilar UniversalOS
