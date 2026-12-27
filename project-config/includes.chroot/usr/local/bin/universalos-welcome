@@ -1,4 +1,3 @@
-
 #!/bin/sh
 set -eu
 
@@ -15,8 +14,8 @@ Live user: universal
 
 Explore the system, connect to a network, and enjoy testing it in VirtualBox."
 
-if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
-  zenity --info --title="$TITLE" --width=440 --text="$MESSAGE" || true
+if command -v zenity >/dev/null 2>&1 && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+  zenity --info --title="$TITLE" --width=440 --no-wrap --text="$MESSAGE" || true
 else
   printf '%s\n' "$MESSAGE"
 fi
